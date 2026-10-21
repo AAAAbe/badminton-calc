@@ -100,9 +100,38 @@
     input[type="number"]:focus, select:focus {
       border-color: var(--primary);
     }
-    .row {
+    /* 加减步进器控件 */
+    .stepper-container {
       display: flex;
-      gap: 12px;
+      align-items: center;
+      gap: 8px;
+    }
+    .stepper-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .stepper-btn:active {
+      background: #e2e8f0;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      transform: scale(0.96);
+    }
+    .stepper-container input[type="number"] {
+      text-align: center;
+      font-weight: 600;
     }
     .row > * {
       flex: 1;
@@ -355,7 +384,11 @@
 
     <div class="input-group">
       <label>本次打球总人数 (包括持卡人及外来球友)</label>
-      <input type="number" id="totalAttendance" value="6" min="1" max="50" inputmode="numeric">
+      <div class="stepper-container">
+        <button class="stepper-btn" type="button" onclick="stepAttendance(-1)">−</button>
+        <input type="number" id="totalAttendance" value="6" min="1" max="50" inputmode="numeric">
+        <button class="stepper-btn" type="button" onclick="stepAttendance(1)">+</button>
+      </div>
     </div>
 
     <div class="input-group">
@@ -439,23 +472,34 @@
     function loadSaved() {
       try {
         const saved = JSON.parse(localStorage.getItem('badminton_calc_config') || '{}');
-        if (saved.cardAmount) document.getElementById('cardAmount').value = saved.cardAmount;
-        if (saved.rechargePaid) document.getElementById('rechargePaid').value = saved.rechargePaid;
-        if (saved.rechargeGift) document.getElementById('rechargeGift').value = saved.rechargeGift;
-        if (saved.discountRate) document.getElementById('discountRate').value = saved.discountRate;
+        if (saved.rechargePaid !== undefined) document.getElementById('rechargePaid').value = saved.rechargePaid;
+        if (saved.rechargeGift !== undefined) document.getElementById('rechargeGift').value = saved.rechargeGift;
+        if (saved.discountRate !== undefined) document.getElementById('discountRate').value = saved.discountRate;
         if (saved.discountMode) setDiscountMode(saved.discountMode);
       } catch (e) {}
     }
 
     function saveConfig() {
       const config = {
-        cardAmount: document.getElementById('cardAmount').value,
         rechargePaid: document.getElementById('rechargePaid').value,
         rechargeGift: document.getElementById('rechargeGift').value,
         discountRate: document.getElementById('discountRate').value,
         discountMode: discountMode
       };
       localStorage.setItem('badminton_calc_config', JSON.stringify(config));
+    }
+
+    function stepAttendance(delta) {
+      const input = document.getElementById('totalAttendance');
+      let val = parseInt(input.value);
+      if (isNaN(val)) {
+        val = attendedMembers.size || 1;
+      } else {
+        val += delta;
+      }
+      if (val < 1) val = 1;
+      input.value = val;
+      calculate();
     }
 
     function setDiscountMode(mode) {
@@ -512,14 +556,16 @@
       const totalCost = cardAmount * rate;
       document.getElementById('actualTotalCostText').textContent = `¥ ${totalCost.toFixed(2)}`;
 
-      // 人数
-      let totalN = parseInt(document.getElementById('totalAttendance').value) || 1;
+      // 人数：允许输入框暂时为空以便用户退格清空重新输入
+      const attInput = document.getElementById('totalAttendance');
       const attendedCount = attendedMembers.size;
-      if (totalN < attendedCount) {
-        totalN = attendedCount;
-        document.getElementById('totalAttendance').value = totalN;
+      const isInputEmpty = attInput.value.trim() === '';
+      let totalN = parseInt(attInput.value);
+
+      if (isNaN(totalN) || totalN < 1) {
+        totalN = attendedCount || 1;
       }
-      const guestCount = totalN - attendedCount;
+      const guestCount = Math.max(0, totalN - attendedCount);
       document.getElementById('guestCountText').textContent = `${guestCount} 人`;
 
       // 每个人应承担的打球成本 (折后)
@@ -535,7 +581,7 @@
       const settleListEl = document.getElementById('settleList');
       settleListEl.innerHTML = '';
 
-      let billDetails = [];
+      let billShareDetails = [];
 
       MEMBERS.forEach(name => {
         const isAttended = attendedMembers.has(name);
@@ -551,14 +597,14 @@
         if (net > 0.005) {
           badgeClass = 'receive';
           badgeText = `+ ¥ ${net.toFixed(2)}`;
-          actionDesc = `分得 ${net.toFixed(2)} 元 (到手)`;
+          actionDesc = `分得 ${net.toFixed(2)}元`;
         } else if (net < -0.005) {
           badgeClass = 'pay';
           badgeText = `- ¥ ${Math.abs(net).toFixed(2)}`;
-          actionDesc = `需补交 ${Math.abs(net).toFixed(2)} 元 (支出)`;
+          actionDesc = `补交 ${Math.abs(net).toFixed(2)}元`;
         } else {
           badgeText = `¥ 0.00`;
-          actionDesc = `收支相抵无需转账`;
+          actionDesc = `无需转账`;
         }
 
         const note = isAttended 
@@ -581,23 +627,24 @@
         `;
         settleListEl.appendChild(item);
 
-        billDetails.push(`· ${name} (${isAttended ? '到场' : '未去'}): ${actionDesc}`);
+        billShareDetails.push(`· ${name}（${isAttended ? '到场' : '未去'}）：${actionDesc}`);
       });
 
-      // 生成详细对账说明文本
+      // 生成微信群友好、简明不机械的对账说明
+      const ratePct = (rate * 100).toFixed(2);
+      const rateShort = rate < 1 ? `${(rate * 10).toFixed(2).replace(/\.?0+$/, '')}折` : '原价';
+      const formulaLine = `${cardAmount}元 × ${rate.toFixed(2)}折扣率 ÷ ${totalN}人 = ${perPersonCost.toFixed(2)}元/人`;
+
       const steps = [
-        `【🏸 羽毛球活动结算账单】`,
-        `——————————————`,
-        `1. 场地扣费：卡面扣 ¥${cardAmount.toFixed(2)}`,
-        `2. 购卡优惠：${discountDesc}`,
-        `3. 实际总成本：${cardAmount.toFixed(2)} × ${(rate * 100).toFixed(2)}% = ¥${totalCost.toFixed(2)}`,
-        `4. 参加人数：共 ${totalN} 人 (持卡人到场 ${attendedCount} 人，球友 ${guestCount} 人)`,
-        `5. 个人摊销：每人打球费 ¥${perPersonCost.toFixed(2)}`,
-        `——————————————`,
-        `【各持卡股东清算】(4人平分卡内实耗成本 ¥${cardShare.toFixed(2)}/人)：`,
-        ...billDetails,
-        `——————————————`,
-        `【外来球友】共 ${guestCount} 人，每人交 ¥${perPersonCost.toFixed(2)} (共计 ¥${(guestCount * perPersonCost).toFixed(2)})`
+        `🏸 今日羽球费用对账`,
+        `————————————`,
+        `【公式】${formulaLine}`,
+        `【实际成本】卡扣 ${cardAmount}元（${discountDesc}）= 实付 ${totalCost.toFixed(2)}元`,
+        `【到场情况】共 ${totalN} 人（持卡到场 ${attendedCount} 人，球友 ${guestCount} 人）`,
+        `👉 球友每人实付：${perPersonCost.toFixed(2)} 元`,
+        `————————————`,
+        `【持卡人轧差清算】（4人平分卡内实付成本 ${cardShare.toFixed(2)}元/人）：`,
+        ...billShareDetails
       ].join('\n');
 
       document.getElementById('calcStepsText').textContent = steps;
