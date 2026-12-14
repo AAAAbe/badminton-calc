@@ -1,11 +1,11 @@
 {
-  "name": "羽球分钱助手",
+  "name": "羽球分账助手",
   "short_name": "羽球分账",
-  "description": "羽毛球充值卡多持卡人自动分账与对账计算器",
+  "description": "羽毛球储值卡多持卡人分时段与整场自动对账计算器",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F8FAFC",
-  "theme_color": "#0F766E",
+  "background_color": "#f4f7f9",
+  "theme_color": "#0d9488",
   "icons": [
     {
       "src": "icon-192.png",

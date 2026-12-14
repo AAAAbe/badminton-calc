@@ -2,699 +2,2437 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>羽球分账助手</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0d9488">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <style>
     :root {
       --primary: #0d9488;
       --primary-dark: #0f766e;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --text: #1e293b;
+      --primary-soft: #f0fdfa;
+      --primary-border: #99f6e4;
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #0f172a;
+      --text-secondary: #475569;
       --text-muted: #64748b;
-      --border: #e2e8f0;
-      --gain: #16a34a;
-      --gain-bg: #f0fdf4;
-      --pay: #ea580c;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --gain: #059669;
+      --gain-bg: #ecfdf5;
+      --gain-border: #a7f3d0;
+      --pay: #c2410c;
       --pay-bg: #fff7ed;
-      --radius: 16px;
+      --pay-border: #fed7aa;
+      --danger: #dc2626;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
     }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
+
     body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
+      background-image: radial-gradient(ellipse 80% 240px at 50% 0%, rgba(13, 148, 136, 0.08), transparent);
       color: var(--text);
-      padding: 16px;
-      padding-bottom: 40px;
+      line-height: 1.5;
+      padding: 16px 14px 48px;
       max-width: 540px;
-      margin: 0 auto;
+      margin-inline: auto;
+      font-variant-numeric: tabular-nums;
     }
-    header {
-      text-align: center;
-      margin-bottom: 20px;
-      padding-top: 8px;
+
+    .visually-hidden {
+      position: absolute;
+      clip-path: inset(50%);
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      white-space: nowrap;
     }
-    h1 {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--primary-dark);
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* 顶部栏与储值卡摘要 */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-inline: 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
     }
-    .subtitle {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-    .card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04), 0 2px 4px -2px rgba(0,0,0,0.03);
-      border: 1px solid var(--border);
-    }
-    .card-title {
-      font-size: 15px;
-      font-weight: 600;
-      margin-bottom: 12px;
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       color: var(--text);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      line-height: 1.2;
     }
-    .input-group {
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .card-config-bar {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .config-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .config-primary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .discount-pill {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .config-members {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-config {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn-config:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+
+    .btn-config:active {
+      transform: scale(0.98);
+    }
+
+    /* 通用卡片 */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .section-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* 顶层计费模式切换 */
+    .mode-segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e9eef4;
+      padding: 3px;
+      border-radius: 11px;
+      margin-bottom: 16px;
+    }
+
+    .seg-btn {
+      min-height: 40px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 0.18s, color 0.18s, box-shadow 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--primary-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 表单与输入控件 */
+    .field-group {
       margin-bottom: 14px;
     }
-    .input-group:last-child {
+
+    .field-group:last-child {
       margin-bottom: 0;
     }
-    label {
-      display: block;
-      font-size: 13px;
-      color: var(--text-muted);
+
+    .field-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
       margin-bottom: 6px;
     }
-    input[type="number"], select {
+
+    label,
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .field-hint strong {
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    input[type="number"],
+    input[type="text"] {
       width: 100%;
-      padding: 10px 14px;
+      min-height: 46px;
+      padding: 10px 12px;
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      font-size: 16px;
-      outline: none;
-      background: #fff;
+      font-size: max(1rem, 1em);
+      background: var(--surface);
       color: var(--text);
-      transition: border-color 0.2s;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    input[type="number"]:focus, select:focus {
+
+    @media (pointer: coarse) {
+      input[type="number"],
+      input[type="text"] {
+        min-height: 48px;
+      }
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus {
       border-color: var(--primary);
     }
-    /* 加减步进器控件 */
-    .stepper-container {
+
+    /* 隐藏金额输入框默认上下微调箭头，保持界面干净 */
+    input.no-spin::-webkit-outer-spin-button,
+    input.no-spin::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input.no-spin[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    /* 步进器 */
+    .stepper {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
+
     .stepper-btn {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      min-height: 46px;
       flex-shrink: 0;
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      background: #f8fafc;
+      background: var(--surface-subtle);
       color: var(--text);
-      font-size: 20px;
+      font-size: 1.25rem;
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       user-select: none;
-      transition: all 0.15s;
+      transition: background-color 0.12s, border-color 0.12s, transform 0.1s;
     }
+
+    @media (pointer: coarse) {
+      .stepper-btn {
+        width: 48px;
+        min-height: 48px;
+      }
+    }
+
     .stepper-btn:active {
       background: #e2e8f0;
       border-color: var(--primary);
       color: var(--primary-dark);
       transform: scale(0.96);
     }
-    .stepper-container input[type="number"] {
+
+    .stepper input[type="number"] {
       text-align: center;
-      font-weight: 600;
+      font-weight: 700;
+      padding-inline: 6px;
     }
-    .row > * {
-      flex: 1;
-    }
-    .tag-grid {
+
+    /* 整场模式持卡人点选网格 */
+    .member-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
     }
-    .member-btn {
-      padding: 12px 10px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
+
+    .member-toggle {
+      min-height: 46px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-subtle);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      transition: all 0.2s;
-      font-size: 15px;
+      gap: 6px;
+      font-size: 0.92rem;
       font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+      text-align: left;
     }
-    .member-btn.active {
+
+    .member-toggle .member-name-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .member-toggle[aria-pressed="true"] {
       border-color: var(--primary);
-      background: #f0fdfa;
+      background: var(--primary-soft);
       color: var(--primary-dark);
       font-weight: 600;
     }
-    .status-badge {
-      font-size: 11px;
-      padding: 2px 6px;
-      border-radius: 6px;
+
+    .status-chip {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
       background: #e2e8f0;
-      color: #64748b;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      font-weight: 600;
     }
-    .member-btn.active .status-badge {
+
+    .member-toggle[aria-pressed="true"] .status-chip {
       background: #ccfbf1;
       color: var(--primary-dark);
     }
-    .calc-pill {
-      background: #f1f5f9;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 8px;
+
+    /* 分时段模式工具条与时段卡片 */
+    .hourly-toolbar {
       display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
-    .calc-pill strong {
-      color: var(--text);
+
+    .price-mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 2px;
+      border-radius: 7px;
     }
-    /* 结果展示区 */
-    .result-box {
-      border-left: 4px solid var(--primary);
-      padding: 12px;
-      background: #f0fdfa;
-      border-radius: 0 10px 10px 0;
+
+    .mini-tab {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      min-height: 32px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .mini-tab[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--primary-dark);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .equal-price-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 10px 12px;
       margin-bottom: 12px;
     }
-    .result-row {
+
+    .segment-list {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .segment-card {
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
+      transition: border-color 0.15s;
+    }
+
+    .segment-head {
+      display: flex;
       align-items: center;
-      margin-bottom: 6px;
-      font-size: 14px;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    .result-row:last-child {
-      margin-bottom: 0;
+
+    .segment-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .highlight-price {
-      font-size: 20px;
+
+    .segment-badge {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #f1f5f9;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .segment-unit-cost {
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--primary-dark);
     }
-    /* 持卡人结算表 */
-    .settle-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px dashed var(--border);
-    }
-    .settle-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-    .settle-name {
+
+    .segment-actions {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 15px;
-      font-weight: 500;
     }
-    .settle-val {
-      text-align: right;
-    }
-    .amount-badge {
-      font-size: 15px;
-      font-weight: 700;
-      padding: 2px 8px;
+
+    .btn-ghost-sm {
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      min-height: 32px;
       border-radius: 6px;
-      display: inline-block;
+      cursor: pointer;
     }
-    .amount-badge.receive {
-      background: var(--gain-bg);
-      color: var(--gain);
+
+    .btn-ghost-sm:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
     }
-    .amount-badge.pay {
-      background: var(--pay-bg);
-      color: var(--pay);
+
+    .btn-ghost-sm.danger:hover {
+      border-color: #fca5a5;
+      color: var(--danger);
+      background: #fef2f2;
     }
-    .amount-badge.zero {
-      background: #f1f5f9;
-      color: #64748b;
+
+    .segment-inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 10px;
+      margin-bottom: 10px;
     }
-    .settle-note {
-      font-size: 11px;
+
+    .segment-inputs-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .segment-chips-label {
+      font-size: 0.76rem;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
     }
-    /* 对账明细步骤 */
-    .steps {
-      font-size: 12px;
-      line-height: 1.6;
-      color: var(--text-muted);
-      background: #f8fafc;
-      padding: 12px;
-      border-radius: 10px;
-      white-space: pre-wrap;
-      word-break: break-all;
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
     }
-    .btn-copy {
+
+    .member-chip {
+      min-height: 38px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s;
+    }
+
+    .member-chip[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .btn-add-segment {
       width: 100%;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 15px;
+      margin-top: 10px;
+      min-height: 44px;
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
-      transition: background 0.2s;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
     }
-    .btn-copy:active {
+
+    .btn-add-segment:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+
+    /* 汇总状态条 */
+    .summary-strip {
+      background: var(--surface-subtle);
+      border-radius: 9px;
+      padding: 9px 12px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-soft);
+    }
+
+    .summary-strip strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* 结算看板区 */
+    .guest-board {
+      background: linear-gradient(to right, #f0fdfa, #f8fafc);
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .tier-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-block: 6px;
+      border-bottom: 1px dashed rgba(13, 148, 136, 0.18);
+    }
+
+    .tier-row:first-child {
+      padding-top: 0;
+    }
+
+    .tier-row:last-of-type {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .tier-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tier-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      display: block;
+    }
+
+    .tier-price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .tier-row.primary-tier .tier-price {
+      font-size: 1.35rem;
+    }
+
+    .tier-price small {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    .guest-board-foot {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(13, 148, 136, 0.15);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* 多时段自由勾选速算器 (3h+ 不同价时辅助) */
+    .combo-picker {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(13, 148, 136, 0.25);
+    }
+
+    .combo-picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .combo-picker-sum {
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    /* 持卡人轧差列表 */
+    .sub-heading {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .settle-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .settle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .settle-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .settle-person {
+      min-width: 0;
+    }
+
+    .settle-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .attend-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+    }
+
+    .attend-tag.on {
+      background: #ccfbf1;
+      color: var(--primary-dark);
+    }
+
+    .settle-formula {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .amount-badge {
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .amount-badge.receive {
+      background: var(--gain-bg);
+      color: var(--gain);
+      border: 1px solid var(--gain-border);
+    }
+
+    .amount-badge.pay {
+      background: var(--pay-bg);
+      color: var(--pay);
+      border: 1px solid var(--pay-border);
+    }
+
+    .amount-badge.zero {
+      background: #f1f5f9;
+      color: var(--text-muted);
+    }
+
+    /* 群账单预览与复制 */
+    .bill-preview {
+      font-size: 0.8rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      padding: 12px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.22);
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
       background: var(--primary-dark);
     }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    /* 原生模态设置弹窗 (遵循 Modern Web Guidance <dialog> 规范) */
+    dialog {
+      margin: auto;
+      width: calc(100% - 24px);
+      max-width: 460px;
+      max-height: calc(100dvh - 32px);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-md);
+    }
+
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background-color: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .dialog-header h1 {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .btn-icon-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: none;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dialog-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .dialog-section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .dialog-section-sub {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .member-edit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .member-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .member-edit-row input[type="text"] {
+      min-height: 42px;
+      padding: 8px 11px;
+      font-size: 1rem;
+    }
+
+    .btn-remove-member {
+      width: 42px;
+      min-height: 42px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-remove-member:hover:not(:disabled) {
+      border-color: #fca5a5;
+      background: #fef2f2;
+      color: var(--danger);
+    }
+
+    .btn-remove-member:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .add-member-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .dialog-footer {
+      padding: 12px 18px 16px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* 轻提示 Toast */
     .toast {
       position: fixed;
       bottom: 24px;
       left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: rgba(15, 23, 42, 0.9);
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 20px;
-      font-size: 13px;
+      transform: translateX(-50%) translateY(90px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
       opacity: 0;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s;
       z-index: 1000;
       pointer-events: none;
+      white-space: nowrap;
     }
+
     .toast.show {
       transform: translateX(-50%) translateY(0);
       opacity: 1;
     }
-    .mode-switch {
-      display: flex;
-      background: #e2e8f0;
-      border-radius: 8px;
-      padding: 2px;
-      margin-bottom: 12px;
-    }
-    .mode-tab {
-      flex: 1;
-      text-align: center;
-      padding: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      border-radius: 6px;
-      cursor: pointer;
-      color: var(--text-muted);
-      transition: all 0.2s;
-    }
-    .mode-tab.active {
-      background: #fff;
-      color: var(--primary-dark);
-      font-weight: 600;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+
+    @media (max-width: 380px) {
+      .segment-inputs-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <h1>🏸 羽球分账助手</h1>
-    <div class="subtitle">卡内消费折算 · 4人持卡 · 到场分摊自动对账</div>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 19a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>
+          <path d="M10.5 19.2 5 6l4.8 3.2L12 4l2.2 5.2L19 6l-5.5 13.2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">羽球分账助手</div>
+        <div class="brand-subtitle">储值卡折算 · 分时段计费 · 持卡人轧差</div>
+      </div>
+    </div>
   </header>
 
-  <!-- 消费与折扣参数 -->
-  <div class="card">
-    <div class="card-title">
-      <span>1. 消费与购卡优惠</span>
-    </div>
-
-    <div class="input-group">
-      <label>本次卡内扣费金额 (元)</label>
-      <input type="number" id="cardAmount" value="66" step="0.1" inputmode="decimal">
-    </div>
-
-    <div class="mode-switch">
-      <div class="mode-tab active" id="tabRecharge" onclick="setDiscountMode('recharge')">充值赠送折算</div>
-      <div class="mode-tab" id="tabRate" onclick="setDiscountMode('rate')">直接输入折扣率</div>
-    </div>
-
-    <!-- 充值赠送模式 -->
-    <div id="rechargeInputs" class="row input-group">
-      <div>
-        <label>实际充值金额 (元)</label>
-        <input type="number" id="rechargePaid" value="2000" inputmode="decimal">
+  <!-- 顶部储值卡配置状态条（低频设置收起，一屏直达核心输入） -->
+  <section class="card-config-bar" aria-label="当前储值卡配置">
+    <div class="config-info">
+      <div class="config-primary">
+        <span id="summaryDiscountTitle">充2000送1500</span>
+        <span class="discount-pill" id="summaryDiscountPill">5.71折</span>
       </div>
-      <div>
-        <label>赠送金额 (元)</label>
-        <input type="number" id="rechargeGift" value="1500" inputmode="decimal">
+      <div class="config-members" id="summaryMembersText">4位持卡人：Abe · Libby · 张瑞 · 艾琳</div>
+    </div>
+    <button type="button" class="btn-config" id="openSettingsBtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+        <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+        <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+      </svg>
+      <span>卡与股东</span>
+    </button>
+  </section>
+
+  <!-- 核心录入卡片 -->
+  <main>
+    <section class="card" aria-label="场地消费与出勤录入">
+      <div class="mode-segmented" role="group" aria-label="计费方式切换">
+        <button type="button" class="seg-btn" id="modeWholeBtn" aria-pressed="true">
+          <span>整场统算</span>
+        </button>
+        <button type="button" class="seg-btn" id="modeHourlyBtn" aria-pressed="false">
+          <span>分时段算 (1h / 2h+)</span>
+        </button>
       </div>
-    </div>
 
-    <!-- 直接折扣率模式 -->
-    <div id="rateInputs" class="input-group" style="display: none;">
-      <label>实际折扣率 (%)</label>
-      <input type="number" id="discountRate" value="57.14" step="0.01" inputmode="decimal">
-    </div>
-
-    <div class="calc-pill">
-      <span>折后实际总成本:</span>
-      <strong id="actualTotalCostText">¥ 37.71</strong>
-    </div>
-  </div>
-
-  <!-- 到场情况 -->
-  <div class="card">
-    <div class="card-title">
-      <span>2. 出勤情况</span>
-    </div>
-
-    <div class="input-group">
-      <label>本次打球总人数 (包括持卡人及外来球友)</label>
-      <div class="stepper-container">
-        <button class="stepper-btn" type="button" onclick="stepAttendance(-1)">−</button>
-        <input type="number" id="totalAttendance" value="6" min="1" max="50" inputmode="numeric">
-        <button class="stepper-btn" type="button" onclick="stepAttendance(1)">+</button>
-      </div>
-    </div>
-
-    <div class="input-group">
-      <label>勾选本次到场的持卡人 (共 4 位股东)</label>
-      <div class="tag-grid">
-        <div class="member-btn active" id="btn-Abe" onclick="toggleMember('Abe')">
-          <span>Abe</span>
-          <span class="status-badge">到场</span>
+      <!-- 模式 A：整场统算 -->
+      <div id="wholePanel">
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="wholeCardAmount">本次卡内扣费 (元)</label>
+            <span class="field-hint">折后实付 <strong id="wholeActualCostHint">¥ 37.71</strong></span>
+          </div>
+          <input type="number" class="no-spin" id="wholeCardAmount" value="66" min="0" step="any" inputmode="decimal" enterkeyhint="done">
         </div>
-        <div class="member-btn active" id="btn-Libby" onclick="toggleMember('Libby')">
-          <span>Libby</span>
-          <span class="status-badge">到场</span>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="wholeAttendance">场上打球总人数</label>
+            <span class="field-hint">含到场持卡人与外部球友</span>
+          </div>
+          <div class="stepper">
+            <button type="button" class="stepper-btn" id="wholeStepMinus" aria-label="减少总人数">−</button>
+            <input type="number" class="no-spin" id="wholeAttendance" value="6" min="1" max="60" inputmode="numeric" enterkeyhint="done">
+            <button type="button" class="stepper-btn" id="wholeStepPlus" aria-label="增加总人数">+</button>
+          </div>
         </div>
-        <div class="member-btn" id="btn-张瑞" onclick="toggleMember('张瑞')">
-          <span>张瑞</span>
-          <span class="status-badge">未到</span>
-        </div>
-        <div class="member-btn" id="btn-艾琳" onclick="toggleMember('艾琳')">
-          <span>艾琳</span>
-          <span class="status-badge">未到</span>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <span class="field-label">点选本次到场的持卡人</span>
+            <span class="field-hint" id="wholeSplitHint">持卡 2 人 · 球友 4 人</span>
+          </div>
+          <div class="member-grid" id="wholeMemberGrid"></div>
         </div>
       </div>
-    </div>
 
-    <div class="calc-pill">
-      <span>外部球友人数:</span>
-      <strong id="guestCountText">4 人</strong>
-    </div>
-  </div>
+      <!-- 模式 B：分时段算 -->
+      <div id="hourlyPanel" hidden>
+        <div class="hourly-toolbar">
+          <span class="field-label" id="hourlyCountLabel">共 2 个时段</span>
+          <div class="price-mode-switch" role="group" aria-label="时段定价方式">
+            <button type="button" class="mini-tab" id="priceEachBtn" aria-pressed="true">各时段填价</button>
+            <button type="button" class="mini-tab" id="priceEqualBtn" aria-pressed="false">总卡扣均分</button>
+          </div>
+        </div>
 
-  <!-- 结算结果 -->
-  <div class="card">
-    <div class="card-title">
-      <span>3. 最终分账结果</span>
-    </div>
+        <div id="equalPriceBox" class="equal-price-box" hidden>
+          <div class="field-label-row">
+            <label for="hourlyTotalCardInput">全场总卡扣金额 (元)</label>
+            <span class="field-hint" id="equalPerSegHint">每时段卡扣 ¥ 66.00</span>
+          </div>
+          <input type="number" class="no-spin" id="hourlyTotalCardInput" value="132" min="0" step="any" inputmode="decimal" enterkeyhint="done">
+        </div>
 
-    <div class="result-box">
-      <div class="result-row">
-        <span>现场每人应摊成本 (含外人与到场持卡人):</span>
-        <span class="highlight-price" id="perPersonCostText">¥ 6.29</span>
+        <div class="segment-list" id="segmentList"></div>
+
+        <button type="button" class="btn-add-segment" id="addSegmentBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span id="addSegmentBtnText">添加第 3 小时</span>
+        </button>
+
+        <div class="summary-strip">
+          <span>合计卡扣 <strong id="hourlyTotalCardText">¥ 132.00</strong></span>
+          <span>折后总成本 <strong id="hourlyTotalActualText">¥ 75.43</strong></span>
+        </div>
       </div>
-      <div class="result-row" style="font-size: 12px; color: var(--text-muted);">
-        <span>外部球友每人实付: <strong id="guestPayText" style="color:var(--text)">¥ 6.29</strong></span>
-        <span>外部总实收: <strong id="guestTotalText" style="color:var(--text)">¥ 25.14</strong></span>
+    </section>
+
+    <!-- 结算结果看板 -->
+    <section class="card" aria-label="分账结算结果">
+      <div class="section-head">
+        <h2 class="section-title">分账结算结果</h2>
+        <span class="section-meta" id="resultModeMeta">整场均摊</span>
       </div>
-    </div>
 
-    <div style="margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--text);">
-      持卡人现金轧差结算 (四人持股各 25%):
-    </div>
+      <!-- 外部球友收费标准 -->
+      <div class="guest-board">
+        <div id="guestTierContainer"></div>
 
-    <div id="settleList">
-      <!-- 动态生成持卡人结算明细 -->
-    </div>
-  </div>
+        <!-- 3小时及以上不同单价时的自选时段累加器 -->
+        <div id="comboPicker" class="combo-picker" hidden>
+          <div class="combo-picker-head">
+            <span>自选任意时段速算：</span>
+            <span class="combo-picker-sum" id="comboPickerSum">¥ 0.00 / 人</span>
+          </div>
+          <div class="chip-wrap" id="comboChipWrap"></div>
+        </div>
 
-  <!-- 详细推导步骤 -->
-  <div class="card">
-    <div class="card-title">
-      <span>4. 对账明细与计算过程</span>
-    </div>
-    <div class="steps" id="calcStepsText">
-      计算中...
-    </div>
-    <div style="margin-top: 14px;">
-      <button class="btn-copy" onclick="copyBill()">
-        <span>📋 复制完整账单到微信群</span>
+        <div class="guest-board-foot">
+          <span id="boardTotalCostFoot">折后总成本 ¥ 37.71</span>
+          <span id="boardGuestCashFoot">外部球友共付 ¥ 25.14</span>
+        </div>
+      </div>
+
+      <!-- 持卡人轧差清算 -->
+      <div class="sub-heading">
+        <span>持卡人轧差清算</span>
+        <span class="section-meta" id="shareholderRuleText">4人平摊 · 各 25%</span>
+      </div>
+      <div class="settle-list" id="settleList"></div>
+    </section>
+
+    <!-- 群账单预览与一键复制 -->
+    <section class="card" aria-label="微信群对账单">
+      <div class="section-head">
+        <h2 class="section-title">微信群对账文案</h2>
+        <span class="section-meta">可直接发群收款</span>
+      </div>
+      <pre class="bill-preview" id="billPreviewText">计算中...</pre>
+      <button type="button" class="btn-primary" id="copyBillBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        <span id="copyBillBtnText">复制对账单到微信群</span>
       </button>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <div class="toast" id="toast">已复制对账账单！</div>
+  <!-- 储值卡折扣与持卡人管理模态弹窗 -->
+  <dialog id="settingsDialog" closedby="any" aria-labelledby="settingsTitle">
+    <div class="dialog-header">
+      <h1 id="settingsTitle">储值卡与持卡人设置</h1>
+      <button type="button" class="btn-icon-close" id="closeSettingsBtn" aria-label="关闭设置">×</button>
+    </div>
+
+    <div class="dialog-body">
+      <!-- 1. 购卡折扣设置 -->
+      <div>
+        <div class="dialog-section-title">
+          <span>购卡折扣参数</span>
+          <span class="dialog-section-sub" id="dialogRatePreview">折算率 57.14%</span>
+        </div>
+
+        <div class="mode-segmented" style="margin-bottom: 12px;" role="group" aria-label="折扣计算方式">
+          <button type="button" class="seg-btn" id="tabRechargeBtn" aria-pressed="true">充值赠送折算</button>
+          <button type="button" class="seg-btn" id="tabRateBtn" aria-pressed="false">直接输入折扣率</button>
+        </div>
+
+        <div id="rechargeInputs" class="two-col">
+          <div>
+            <label for="rechargePaid" style="margin-bottom: 5px;">实际充值 (元)</label>
+            <input type="number" class="no-spin" id="rechargePaid" value="2000" min="0" step="any" inputmode="decimal" enterkeyhint="done">
+          </div>
+          <div>
+            <label for="rechargeGift" style="margin-bottom: 5px;">赠送金额 (元)</label>
+            <input type="number" class="no-spin" id="rechargeGift" value="1500" min="0" step="any" inputmode="decimal" enterkeyhint="done">
+          </div>
+        </div>
+
+        <div id="rateInputs" hidden>
+          <label for="discountRate" style="margin-bottom: 5px;">实际折扣率 (%) — 如 6 折填 60</label>
+          <input type="number" class="no-spin" id="discountRate" value="57.14" min="1" max="100" step="0.01" inputmode="decimal" enterkeyhint="done">
+        </div>
+      </div>
+
+      <!-- 2. 持卡人动态管理 -->
+      <div>
+        <div class="dialog-section-title">
+          <span>持卡人名单</span>
+          <span class="dialog-section-sub" id="dialogShareRule">共 4 人 · 等额平分 (25%)</span>
+        </div>
+
+        <div class="member-edit-list" id="settingsMemberList"></div>
+
+        <div class="add-member-row">
+          <label for="newMemberInput" class="visually-hidden">新增持卡人姓名</label>
+          <input type="text" id="newMemberInput" placeholder="添加新持卡人姓名..." maxlength="20" autocomplete="off" enterkeyhint="done">
+          <button type="button" class="btn-secondary" id="addMemberBtn">+ 添加</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <form method="dialog">
+        <button type="submit" class="btn-primary">完成并保存</button>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    // 状态
-    const MEMBERS = ['Abe', 'Libby', '张瑞', '艾琳'];
-    let attendedMembers = new Set(['Abe', 'Libby']);
-    let discountMode = 'recharge'; // 'recharge' | 'rate'
+    (() => {
+      const STORAGE_KEY = 'badminton_calc_config';
+      const DEFAULT_NAMES = ['Abe', 'Libby', '张瑞', '艾琳'];
 
-    // 载入本地存储配置
-    function loadSaved() {
-      try {
-        const saved = JSON.parse(localStorage.getItem('badminton_calc_config') || '{}');
-        if (saved.rechargePaid !== undefined) document.getElementById('rechargePaid').value = saved.rechargePaid;
-        if (saved.rechargeGift !== undefined) document.getElementById('rechargeGift').value = saved.rechargeGift;
-        if (saved.discountRate !== undefined) document.getElementById('discountRate').value = saved.discountRate;
-        if (saved.discountMode) setDiscountMode(saved.discountMode);
-      } catch (e) {}
-    }
+      // 核心状态
+      const state = {
+        discountMode: 'recharge', // 'recharge' | 'rate'
+        rechargePaid: '2000',
+        rechargeGift: '1500',
+        discountRate: '57.14',
+        members: DEFAULT_NAMES.map((name, i) => ({ id: `m_${i + 1}`, name })),
+        nextMemberSeq: 5,
 
-    function saveConfig() {
-      const config = {
-        rechargePaid: document.getElementById('rechargePaid').value,
-        rechargeGift: document.getElementById('rechargeGift').value,
-        discountRate: document.getElementById('discountRate').value,
-        discountMode: discountMode
+        calcMode: 'whole', // 'whole' | 'hourly'
+
+        // 整场模式状态
+        wholeCardAmount: '66',
+        wholeAttendance: '6',
+        wholeAttendedIds: new Set(['m_1', 'm_2']),
+
+        // 分时段模式状态
+        hasTouchedHourly: false,
+        hourlyPriceMode: 'each', // 'each' | 'equal'
+        hourlyTotalCard: '132',
+        segments: [
+          { price: '66', attendance: '6', attendedIds: new Set(['m_1', 'm_2']) },
+          { price: '66', attendance: '4', attendedIds: new Set(['m_1', 'm_2']) }
+        ],
+
+        // 3h+ 自选时段速算勾选下标
+        comboSelectedIndices: new Set([0, 1])
       };
-      localStorage.setItem('badminton_calc_config', JSON.stringify(config));
-    }
 
-    function stepAttendance(delta) {
-      const input = document.getElementById('totalAttendance');
-      let val = parseInt(input.value);
-      if (isNaN(val)) {
-        val = attendedMembers.size || 1;
-      } else {
-        val += delta;
-      }
-      if (val < 1) val = 1;
-      input.value = val;
-      calculate();
-    }
+      let lastBillText = '';
+      let toastTimer = null;
 
-    function setDiscountMode(mode) {
-      discountMode = mode;
-      document.getElementById('tabRecharge').classList.toggle('active', mode === 'recharge');
-      document.getElementById('tabRate').classList.toggle('active', mode === 'rate');
-      document.getElementById('rechargeInputs').style.display = (mode === 'recharge') ? 'flex' : 'none';
-      document.getElementById('rateInputs').style.display = (mode === 'rate') ? 'block' : 'none';
-      calculate();
-    }
+      // DOM 引用
+      const els = {
+        summaryDiscountTitle: document.getElementById('summaryDiscountTitle'),
+        summaryDiscountPill: document.getElementById('summaryDiscountPill'),
+        summaryMembersText: document.getElementById('summaryMembersText'),
+        openSettingsBtn: document.getElementById('openSettingsBtn'),
+        settingsDialog: document.getElementById('settingsDialog'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
 
-    function toggleMember(name) {
-      if (attendedMembers.has(name)) {
-        attendedMembers.delete(name);
-      } else {
-        attendedMembers.add(name);
-      }
-      updateMemberButtons();
-      calculate();
-    }
+        tabRechargeBtn: document.getElementById('tabRechargeBtn'),
+        tabRateBtn: document.getElementById('tabRateBtn'),
+        rechargeInputs: document.getElementById('rechargeInputs'),
+        rateInputs: document.getElementById('rateInputs'),
+        rechargePaid: document.getElementById('rechargePaid'),
+        rechargeGift: document.getElementById('rechargeGift'),
+        discountRate: document.getElementById('discountRate'),
+        dialogRatePreview: document.getElementById('dialogRatePreview'),
+        dialogShareRule: document.getElementById('dialogShareRule'),
+        settingsMemberList: document.getElementById('settingsMemberList'),
+        newMemberInput: document.getElementById('newMemberInput'),
+        addMemberBtn: document.getElementById('addMemberBtn'),
 
-    function updateMemberButtons() {
-      MEMBERS.forEach(name => {
-        const btn = document.getElementById('btn-' + name);
-        const isAttended = attendedMembers.has(name);
-        btn.classList.toggle('active', isAttended);
-        btn.querySelector('.status-badge').textContent = isAttended ? '到场' : '未到';
-      });
-    }
+        modeWholeBtn: document.getElementById('modeWholeBtn'),
+        modeHourlyBtn: document.getElementById('modeHourlyBtn'),
+        wholePanel: document.getElementById('wholePanel'),
+        hourlyPanel: document.getElementById('hourlyPanel'),
 
-    let lastCalculatedText = '';
+        wholeCardAmount: document.getElementById('wholeCardAmount'),
+        wholeActualCostHint: document.getElementById('wholeActualCostHint'),
+        wholeAttendance: document.getElementById('wholeAttendance'),
+        wholeStepMinus: document.getElementById('wholeStepMinus'),
+        wholeStepPlus: document.getElementById('wholeStepPlus'),
+        wholeSplitHint: document.getElementById('wholeSplitHint'),
+        wholeMemberGrid: document.getElementById('wholeMemberGrid'),
 
-    function calculate() {
-      saveConfig();
+        hourlyCountLabel: document.getElementById('hourlyCountLabel'),
+        priceEachBtn: document.getElementById('priceEachBtn'),
+        priceEqualBtn: document.getElementById('priceEqualBtn'),
+        equalPriceBox: document.getElementById('equalPriceBox'),
+        hourlyTotalCardInput: document.getElementById('hourlyTotalCardInput'),
+        equalPerSegHint: document.getElementById('equalPerSegHint'),
+        segmentList: document.getElementById('segmentList'),
+        addSegmentBtn: document.getElementById('addSegmentBtn'),
+        addSegmentBtnText: document.getElementById('addSegmentBtnText'),
+        hourlyTotalCardText: document.getElementById('hourlyTotalCardText'),
+        hourlyTotalActualText: document.getElementById('hourlyTotalActualText'),
 
-      const cardAmount = parseFloat(document.getElementById('cardAmount').value) || 0;
-      let rate = 1;
+        resultModeMeta: document.getElementById('resultModeMeta'),
+        guestTierContainer: document.getElementById('guestTierContainer'),
+        comboPicker: document.getElementById('comboPicker'),
+        comboPickerSum: document.getElementById('comboPickerSum'),
+        comboChipWrap: document.getElementById('comboChipWrap'),
+        boardTotalCostFoot: document.getElementById('boardTotalCostFoot'),
+        boardGuestCashFoot: document.getElementById('boardGuestCashFoot'),
+        shareholderRuleText: document.getElementById('shareholderRuleText'),
+        settleList: document.getElementById('settleList'),
+        billPreviewText: document.getElementById('billPreviewText'),
+        copyBillBtn: document.getElementById('copyBillBtn'),
+        copyBillBtnText: document.getElementById('copyBillBtnText'),
+        toast: document.getElementById('toast')
+      };
 
-      let discountDesc = '';
-      if (discountMode === 'recharge') {
-        const paid = parseFloat(document.getElementById('rechargePaid').value) || 0;
-        const gift = parseFloat(document.getElementById('rechargeGift').value) || 0;
-        if (paid + gift > 0) {
-          rate = paid / (paid + gift);
-          discountDesc = `充${paid}送${gift} (折率 ${(rate * 100).toFixed(2)}%)`;
+      // 读取本地持久化配置（向下兼容旧版存储字段）
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+
+          if (saved.rechargePaid !== undefined) state.rechargePaid = String(saved.rechargePaid);
+          if (saved.rechargeGift !== undefined) state.rechargeGift = String(saved.rechargeGift);
+          if (saved.discountRate !== undefined) state.discountRate = String(saved.discountRate);
+          if (saved.discountMode === 'recharge' || saved.discountMode === 'rate') {
+            state.discountMode = saved.discountMode;
+          }
+
+          if (Array.isArray(saved.members) && saved.members.length > 0) {
+            const cleaned = saved.members
+              .map((m, idx) => {
+                if (typeof m === 'string' && m.trim()) {
+                  return { id: `m_${idx + 1}`, name: m.trim() };
+                }
+                if (m && typeof m.name === 'string' && m.name.trim()) {
+                  return { id: String(m.id || `m_${idx + 1}`), name: m.name.trim() };
+                }
+                return null;
+              })
+              .filter(Boolean);
+
+            if (cleaned.length > 0) {
+              state.members = cleaned;
+              state.nextMemberSeq = Math.max(cleaned.length + 1, Number(saved.nextMemberSeq) || 10);
+            }
+          }
+
+          const validIds = new Set(state.members.map(m => m.id));
+          if (Array.isArray(saved.wholeAttendedIds)) {
+            const restored = saved.wholeAttendedIds.filter(id => validIds.has(id));
+            state.wholeAttendedIds = new Set(restored);
+          } else {
+            // 默认勾选前两位（如 Abe, Libby）
+            state.wholeAttendedIds = new Set(state.members.slice(0, 2).map(m => m.id));
+          }
+
+          state.segments.forEach(seg => {
+            seg.attendedIds = new Set(state.wholeAttendedIds);
+          });
+        } catch (err) {
+          console.warn('读取本地配置失败:', err);
         }
-      } else {
-        const rInput = parseFloat(document.getElementById('discountRate').value) || 100;
-        rate = rInput / 100;
-        discountDesc = `折扣率 ${(rate * 100).toFixed(2)}%`;
+
+        els.rechargePaid.value = state.rechargePaid;
+        els.rechargeGift.value = state.rechargeGift;
+        els.discountRate.value = state.discountRate;
       }
 
-      // 实际总成本
-      const totalCost = cardAmount * rate;
-      document.getElementById('actualTotalCostText').textContent = `¥ ${totalCost.toFixed(2)}`;
-
-      // 人数：允许输入框暂时为空以便用户退格清空重新输入
-      const attInput = document.getElementById('totalAttendance');
-      const attendedCount = attendedMembers.size;
-      const isInputEmpty = attInput.value.trim() === '';
-      let totalN = parseInt(attInput.value);
-
-      if (isNaN(totalN) || totalN < 1) {
-        totalN = attendedCount || 1;
+      function saveConfig() {
+        try {
+          const payload = {
+            discountMode: state.discountMode,
+            rechargePaid: state.rechargePaid,
+            rechargeGift: state.rechargeGift,
+            discountRate: state.discountRate,
+            members: state.members,
+            nextMemberSeq: state.nextMemberSeq,
+            wholeAttendedIds: Array.from(state.wholeAttendedIds)
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          console.warn('保存配置失败:', err);
+        }
       }
-      const guestCount = Math.max(0, totalN - attendedCount);
-      document.getElementById('guestCountText').textContent = `${guestCount} 人`;
 
-      // 每个人应承担的打球成本 (折后)
-      const perPersonCost = totalN > 0 ? (totalCost / totalN) : 0;
-      document.getElementById('perPersonCostText').textContent = `¥ ${perPersonCost.toFixed(2)}`;
-      document.getElementById('guestPayText').textContent = `¥ ${perPersonCost.toFixed(2)}`;
-      document.getElementById('guestTotalText').textContent = `¥ ${(guestCount * perPersonCost).toFixed(2)}`;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove('show');
+        }, 2200);
+      }
 
-      // 4位持卡人分账
-      // 卡内扣掉 totalCost 实际资产，每人资产贡献为 totalCost / 4
-      const cardShare = totalCost / 4;
+      function formatShortFold(rate) {
+        if (rate >= 0.9995) return '原价';
+        const fold = (rate * 10).toFixed(2).replace(/\.?0+$/, '');
+        return `${fold}折`;
+      }
 
-      const settleListEl = document.getElementById('settleList');
-      settleListEl.innerHTML = '';
+      function formatSharePct(count) {
+        const pct = 100 / count;
+        return Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(1)}%`;
+      }
 
-      let billShareDetails = [];
+      function cleanNumText(n) {
+        return Number(n.toFixed(2)).toString();
+      }
 
-      MEMBERS.forEach(name => {
-        const isAttended = attendedMembers.has(name);
-        // 净额 = 资产补偿(应收) - 打球消费(应付)
-        // 未到场：拿 +cardShare
-        // 到场：拿 cardShare - perPersonCost
-        const net = isAttended ? (cardShare - perPersonCost) : cardShare;
+      function getDiscountInfo() {
+        let rate = 1;
+        let shortTitle = '无折扣';
+        let billDesc = '原价';
 
-        let badgeClass = 'zero';
-        let badgeText = `¥ 0.00`;
-        let actionDesc = '';
-
-        if (net > 0.005) {
-          badgeClass = 'receive';
-          badgeText = `+ ¥ ${net.toFixed(2)}`;
-          actionDesc = `分得 ${net.toFixed(2)}元`;
-        } else if (net < -0.005) {
-          badgeClass = 'pay';
-          badgeText = `- ¥ ${Math.abs(net).toFixed(2)}`;
-          actionDesc = `补交 ${Math.abs(net).toFixed(2)}元`;
+        if (state.discountMode === 'recharge') {
+          const paid = Math.max(0, parseFloat(state.rechargePaid) || 0);
+          const gift = Math.max(0, parseFloat(state.rechargeGift) || 0);
+          if (paid + gift > 0) {
+            rate = paid / (paid + gift);
+            const foldText = formatShortFold(rate);
+            shortTitle = gift > 0 ? `充${cleanNumText(paid)}送${cleanNumText(gift)}` : `储值原价`;
+            billDesc = gift > 0 ? `充${cleanNumText(paid)}送${cleanNumText(gift)}，${foldText}` : '原价';
+          }
         } else {
-          badgeText = `¥ 0.00`;
-          actionDesc = `无需转账`;
+          const rInput = parseFloat(state.discountRate);
+          const validPct = isNaN(rInput) ? 100 : Math.min(100, Math.max(0, rInput));
+          rate = validPct / 100;
+          shortTitle = `固定折率 ${cleanNumText(validPct)}%`;
+          billDesc = `${formatShortFold(rate)}（折率${cleanNumText(validPct)}%）`;
         }
 
-        const note = isAttended 
-          ? `到场打球: 应分资产 ¥${cardShare.toFixed(2)} - 打球费 ¥${perPersonCost.toFixed(2)}`
-          : `未到场: 分回卡资产折现 ¥${cardShare.toFixed(2)}`;
+        return {
+          rate,
+          shortTitle,
+          foldPill: formatShortFold(rate),
+          ratePctText: `${(rate * 100).toFixed(2)}%`,
+          billDesc
+        };
+      }
 
-        const item = document.createElement('div');
-        item.className = 'settle-item';
-        item.innerHTML = `
-          <div>
-            <div class="settle-name">
-              <span>${name}</span>
-              <span class="status-badge" style="${isAttended ? 'background:#ccfbf1;color:#0f766e' : ''}">${isAttended ? '打球' : '未去'}</span>
-            </div>
-            <div class="settle-note">${note}</div>
-          </div>
-          <div class="settle-val">
-            <span class="amount-badge ${badgeClass}">${badgeText}</span>
-          </div>
-        `;
-        settleListEl.appendChild(item);
+      // 更新顶部储值卡摘要与弹窗预览
+      function renderConfigSummary() {
+        const d = getDiscountInfo();
+        const mCount = state.members.length;
+        const sharePct = formatSharePct(mCount);
 
-        billShareDetails.push(`· ${name}（${isAttended ? '到场' : '未去'}）：${actionDesc}`);
-      });
+        els.summaryDiscountTitle.textContent = d.shortTitle;
+        els.summaryDiscountPill.textContent = d.foldPill;
+        els.summaryMembersText.textContent = `${mCount}位持卡人（各${sharePct}）：${state.members.map(m => m.name).join(' · ')}`;
 
-      // 生成微信群友好、简明不机械的对账说明
-      const ratePct = (rate * 100).toFixed(2);
-      const rateShort = rate < 1 ? `${(rate * 10).toFixed(2).replace(/\.?0+$/, '')}折` : '原价';
-      const formulaLine = `${cardAmount}元 × ${rate.toFixed(2)}折扣率 ÷ ${totalN}人 = ${perPersonCost.toFixed(2)}元/人`;
+        els.dialogRatePreview.textContent = `折算率 ${d.ratePctText} (${d.foldPill})`;
+        els.dialogShareRule.textContent = `共 ${mCount} 人 · 等额平分 (${sharePct})`;
+        els.shareholderRuleText.textContent = `${mCount}人平摊 · 各 ${sharePct}`;
 
-      const steps = [
-        `🏸 今日羽球费用对账`,
-        `————————————`,
-        `【公式】${formulaLine}`,
-        `【实际成本】卡扣 ${cardAmount}元（${discountDesc}）= 实付 ${totalCost.toFixed(2)}元`,
-        `【到场情况】共 ${totalN} 人（持卡到场 ${attendedCount} 人，球友 ${guestCount} 人）`,
-        `👉 球友每人实付：${perPersonCost.toFixed(2)} 元`,
-        `————————————`,
-        `【持卡人轧差清算】（4人平分卡内实付成本 ${cardShare.toFixed(2)}元/人）：`,
-        ...billShareDetails
-      ].join('\n');
+        els.tabRechargeBtn.setAttribute('aria-pressed', String(state.discountMode === 'recharge'));
+        els.tabRateBtn.setAttribute('aria-pressed', String(state.discountMode === 'rate'));
+        els.rechargeInputs.hidden = state.discountMode !== 'recharge';
+        els.rateInputs.hidden = state.discountMode !== 'rate';
+      }
 
-      document.getElementById('calcStepsText').textContent = steps;
-      lastCalculatedText = steps;
-    }
+      // 渲染设置弹窗中的持卡人编辑列表
+      function renderSettingsMembers() {
+        els.settingsMemberList.replaceChildren();
+        const canDelete = state.members.length > 1;
 
-    function copyBill() {
-      navigator.clipboard.writeText(lastCalculatedText).then(() => {
-        showToast('账单已复制，可直接发群对账！');
-      }).catch(() => {
-        // Fallback
-        const textarea = document.createElement('textarea');
-        textarea.value = lastCalculatedText;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        showToast('账单已复制！');
-      });
-    }
+        state.members.forEach((member, idx) => {
+          const row = document.createElement('div');
+          row.className = 'member-edit-row';
 
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.add('show');
-      setTimeout(() => {
-        toast.classList.remove('show');
-      }, 2000);
-    }
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = member.name;
+          input.maxLength = 20;
+          input.enterKeyHint = 'done';
+          input.setAttribute('aria-label', `第 ${idx + 1} 位持卡人姓名`);
 
-    // 绑定事件
-    ['cardAmount', 'rechargePaid', 'rechargeGift', 'discountRate', 'totalAttendance'].forEach(id => {
-      document.getElementById(id).addEventListener('input', calculate);
-    });
+          input.addEventListener('input', () => {
+            const val = input.value.trim();
+            if (val) {
+              member.name = val;
+              saveConfig();
+              renderConfigSummary();
+              renderWholeMembers();
+              renderSegments();
+              calculate();
+            }
+          });
 
-    // PWA Service Worker 注册
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then(reg => {
-          console.log('SW Registered!', reg);
-        }).catch(err => {
-          console.log('SW registration failed: ', err);
+          input.addEventListener('blur', () => {
+            const val = input.value.trim();
+            if (!val) {
+              input.value = member.name;
+            } else {
+              member.name = val;
+              input.value = val;
+              saveConfig();
+              renderAll();
+            }
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-remove-member';
+          delBtn.disabled = !canDelete;
+          delBtn.setAttribute('aria-label', `移除持卡人 ${member.name}`);
+          delBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
+
+          delBtn.addEventListener('click', () => {
+            if (state.members.length <= 1) return;
+            state.members = state.members.filter(m => m.id !== member.id);
+            state.wholeAttendedIds.delete(member.id);
+            state.segments.forEach(seg => seg.attendedIds.delete(member.id));
+            saveConfig();
+            renderSettingsMembers();
+            renderAll();
+          });
+
+          row.append(input, delBtn);
+          els.settingsMemberList.appendChild(row);
         });
-      });
-    }
+      }
 
-    // 初始化
-    loadSaved();
-    updateMemberButtons();
-    calculate();
+      function addNewMember() {
+        const name = els.newMemberInput.value.trim();
+        if (!name) return;
+        if (state.members.some(m => m.name === name)) {
+          showToast('该持卡人已在名单中');
+          return;
+        }
+        const id = `m_${state.nextMemberSeq++}`;
+        state.members.push({ id, name });
+        els.newMemberInput.value = '';
+        saveConfig();
+        renderSettingsMembers();
+        renderAll();
+        showToast(`已添加持卡人：${name}`);
+      }
+
+      // 渲染整场模式下的持卡人点选按钮
+      function renderWholeMembers() {
+        els.wholeMemberGrid.replaceChildren();
+        state.members.forEach(member => {
+          const isAttended = state.wholeAttendedIds.has(member.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'member-toggle';
+          btn.setAttribute('aria-pressed', String(isAttended));
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'member-name-text';
+          nameSpan.textContent = member.name;
+
+          const chip = document.createElement('span');
+          chip.className = 'status-chip';
+          chip.textContent = isAttended ? '到场' : '未去';
+
+          btn.append(nameSpan, chip);
+          btn.addEventListener('click', () => {
+            if (state.wholeAttendedIds.has(member.id)) {
+              state.wholeAttendedIds.delete(member.id);
+            } else {
+              state.wholeAttendedIds.add(member.id);
+              const curTotal = parseInt(els.wholeAttendance.value, 10);
+              if (!isNaN(curTotal) && curTotal < state.wholeAttendedIds.size) {
+                state.wholeAttendance = String(state.wholeAttendedIds.size);
+                els.wholeAttendance.value = state.wholeAttendance;
+              }
+            }
+            saveConfig();
+            renderWholeMembers();
+            calculate();
+          });
+
+          els.wholeMemberGrid.appendChild(btn);
+        });
+      }
+
+      // 渲染分时段列表
+      function renderSegments() {
+        const segCount = state.segments.length;
+        const isEqualPrice = state.hourlyPriceMode === 'equal';
+
+        els.hourlyCountLabel.textContent = `共 ${segCount} 个时段`;
+        els.priceEachBtn.setAttribute('aria-pressed', String(!isEqualPrice));
+        els.priceEqualBtn.setAttribute('aria-pressed', String(isEqualPrice));
+        els.equalPriceBox.hidden = !isEqualPrice;
+        els.addSegmentBtnText.textContent = `添加第 ${segCount + 1} 小时`;
+        els.addSegmentBtn.hidden = segCount >= 8;
+
+        els.segmentList.replaceChildren();
+
+        state.segments.forEach((seg, idx) => {
+          const card = document.createElement('div');
+          card.className = 'segment-card';
+
+          // 头部：第 X 小时 + 单人实时均价 + 快捷操作
+          const head = document.createElement('div');
+          head.className = 'segment-head';
+
+          const titleGroup = document.createElement('div');
+          titleGroup.className = 'segment-title-group';
+
+          const badge = document.createElement('span');
+          badge.className = 'segment-badge';
+          badge.textContent = `第 ${idx + 1} 小时`;
+
+          const unitCostSpan = document.createElement('span');
+          unitCostSpan.className = 'segment-unit-cost';
+          unitCostSpan.dataset.role = 'seg-unit-cost';
+
+          titleGroup.append(badge, unitCostSpan);
+
+          const actions = document.createElement('div');
+          actions.className = 'segment-actions';
+
+          if (idx > 0) {
+            const copyPrevBtn = document.createElement('button');
+            copyPrevBtn.type = 'button';
+            copyPrevBtn.className = 'btn-ghost-sm';
+            copyPrevBtn.textContent = '同上小时';
+            copyPrevBtn.addEventListener('click', () => {
+              state.hasTouchedHourly = true;
+              const prev = state.segments[idx - 1];
+              seg.price = prev.price;
+              seg.attendance = prev.attendance;
+              seg.attendedIds = new Set(prev.attendedIds);
+              renderSegments();
+              calculate();
+              showToast(`第 ${idx + 1} 小时已同步上一小时配置`);
+            });
+            actions.appendChild(copyPrevBtn);
+          }
+
+          if (segCount > 2) {
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn-ghost-sm danger';
+            removeBtn.textContent = '移除';
+            removeBtn.setAttribute('aria-label', `移除第 ${idx + 1} 小时`);
+            removeBtn.addEventListener('click', () => {
+              state.segments.splice(idx, 1);
+              state.comboSelectedIndices = new Set([0, 1]);
+              renderSegments();
+              calculate();
+            });
+            actions.appendChild(removeBtn);
+          }
+
+          head.append(titleGroup, actions);
+
+          // 输入网格：本小时卡扣（各时段填价时显示） + 在场总人数步进器
+          const inputsGrid = document.createElement('div');
+          inputsGrid.className = isEqualPrice ? 'segment-inputs-grid single-col' : 'segment-inputs-grid';
+
+          if (!isEqualPrice) {
+            const priceCol = document.createElement('div');
+            const priceLabelRow = document.createElement('div');
+            priceLabelRow.className = 'field-label-row';
+
+            const priceLabel = document.createElement('label');
+            priceLabel.htmlFor = `seg-price-${idx}`;
+            priceLabel.textContent = '卡扣金额 (元)';
+
+            priceLabelRow.appendChild(priceLabel);
+
+            const priceInput = document.createElement('input');
+            priceInput.type = 'number';
+            priceInput.className = 'no-spin';
+            priceInput.id = `seg-price-${idx}`;
+            priceInput.min = '0';
+            priceInput.step = 'any';
+            priceInput.inputMode = 'decimal';
+            priceInput.enterKeyHint = 'done';
+            priceInput.value = seg.price;
+
+            priceInput.addEventListener('input', () => {
+              state.hasTouchedHourly = true;
+              seg.price = priceInput.value;
+              calculate();
+            });
+
+            priceCol.append(priceLabelRow, priceInput);
+            inputsGrid.appendChild(priceCol);
+          }
+
+          const attCol = document.createElement('div');
+          const attLabelRow = document.createElement('div');
+          attLabelRow.className = 'field-label-row';
+
+          const attLabel = document.createElement('label');
+          attLabel.htmlFor = `seg-att-${idx}`;
+          attLabel.textContent = '本小时在场人数';
+          attLabelRow.appendChild(attLabel);
+
+          const stepper = document.createElement('div');
+          stepper.className = 'stepper';
+
+          const minusBtn = document.createElement('button');
+          minusBtn.type = 'button';
+          minusBtn.className = 'stepper-btn';
+          minusBtn.textContent = '−';
+          minusBtn.setAttribute('aria-label', `减少第 ${idx + 1} 小时人数`);
+
+          const attInput = document.createElement('input');
+          attInput.type = 'number';
+          attInput.className = 'no-spin';
+          attInput.id = `seg-att-${idx}`;
+          attInput.min = '1';
+          attInput.max = '60';
+          attInput.inputMode = 'numeric';
+          attInput.enterKeyHint = 'done';
+          attInput.value = seg.attendance;
+
+          const plusBtn = document.createElement('button');
+          plusBtn.type = 'button';
+          plusBtn.className = 'stepper-btn';
+          plusBtn.textContent = '+';
+          plusBtn.setAttribute('aria-label', `增加第 ${idx + 1} 小时人数`);
+
+          minusBtn.addEventListener('click', () => {
+            state.hasTouchedHourly = true;
+            const minAllowed = Math.max(1, seg.attendedIds.size);
+            let val = parseInt(attInput.value, 10);
+            if (isNaN(val)) val = minAllowed;
+            if (val <= minAllowed && seg.attendedIds.size > 0) {
+              showToast(`人数不能少于本小时在场持卡人数（${minAllowed}人）`);
+              attInput.value = String(minAllowed);
+              seg.attendance = String(minAllowed);
+              calculate();
+              return;
+            }
+            val = Math.max(1, val - 1);
+            seg.attendance = String(val);
+            attInput.value = seg.attendance;
+            calculate();
+          });
+
+          plusBtn.addEventListener('click', () => {
+            state.hasTouchedHourly = true;
+            const minAllowed = Math.max(1, seg.attendedIds.size);
+            let val = parseInt(attInput.value, 10);
+            val = isNaN(val) ? minAllowed + 1 : val + 1;
+            seg.attendance = String(val);
+            attInput.value = seg.attendance;
+            calculate();
+          });
+
+          attInput.addEventListener('input', () => {
+            state.hasTouchedHourly = true;
+            seg.attendance = attInput.value;
+            calculate();
+          });
+
+          attInput.addEventListener('blur', () => {
+            const minAllowed = Math.max(1, seg.attendedIds.size);
+            const val = parseInt(attInput.value, 10);
+            if (isNaN(val) || val < minAllowed) {
+              seg.attendance = String(minAllowed);
+              attInput.value = seg.attendance;
+              calculate();
+            }
+          });
+
+          stepper.append(minusBtn, attInput, plusBtn);
+          attCol.append(attLabelRow, stepper);
+          inputsGrid.appendChild(attCol);
+
+          // 持卡人点选胶囊行
+          const chipsLabel = document.createElement('div');
+          chipsLabel.className = 'segment-chips-label';
+          const chipsTitle = document.createElement('span');
+          chipsTitle.textContent = '在场持卡人';
+          const chipsSplit = document.createElement('span');
+          chipsSplit.dataset.role = 'seg-split-info';
+          chipsLabel.append(chipsTitle, chipsSplit);
+
+          const chipWrap = document.createElement('div');
+          chipWrap.className = 'chip-wrap';
+
+          state.members.forEach(member => {
+            const on = seg.attendedIds.has(member.id);
+            const chipBtn = document.createElement('button');
+            chipBtn.type = 'button';
+            chipBtn.className = 'member-chip';
+            chipBtn.setAttribute('aria-pressed', String(on));
+            chipBtn.textContent = on ? `✓ ${member.name}` : member.name;
+
+            chipBtn.addEventListener('click', () => {
+              state.hasTouchedHourly = true;
+              if (seg.attendedIds.has(member.id)) {
+                seg.attendedIds.delete(member.id);
+              } else {
+                seg.attendedIds.add(member.id);
+                const curN = parseInt(seg.attendance, 10);
+                if (!isNaN(curN) && curN < seg.attendedIds.size) {
+                  seg.attendance = String(seg.attendedIds.size);
+                }
+              }
+              renderSegments();
+              calculate();
+            });
+
+            chipWrap.appendChild(chipBtn);
+          });
+
+          card.append(head, inputsGrid, chipsLabel, chipWrap);
+          els.segmentList.appendChild(card);
+        });
+      }
+
+      // 构建一行的档位 DOM
+      function createTierRow(label, subText, priceVal, isPrimary = false) {
+        const row = document.createElement('div');
+        row.className = isPrimary ? 'tier-row primary-tier' : 'tier-row';
+
+        const left = document.createElement('div');
+        const title = document.createElement('span');
+        title.className = 'tier-label';
+        title.textContent = label;
+        left.appendChild(title);
+
+        if (subText) {
+          const sub = document.createElement('span');
+          sub.className = 'tier-sub';
+          sub.textContent = subText;
+          left.appendChild(sub);
+        }
+
+        const right = document.createElement('div');
+        right.className = 'tier-price';
+        right.textContent = `¥ ${priceVal.toFixed(2)}`;
+        const unit = document.createElement('small');
+        unit.textContent = '/人';
+        right.appendChild(unit);
+
+        row.append(left, right);
+        return row;
+      }
+
+      // 渲染持卡人结算列表项
+      function renderSettlementItems(memberResults, cardShare) {
+        els.settleList.replaceChildren();
+
+        memberResults.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'settle-item';
+
+          const person = document.createElement('div');
+          person.className = 'settle-person';
+
+          const nameRow = document.createElement('div');
+          nameRow.className = 'settle-name-row';
+
+          const nameEl = document.createElement('span');
+          nameEl.textContent = item.name;
+
+          const tagEl = document.createElement('span');
+          tagEl.className = item.attended ? 'attend-tag on' : 'attend-tag';
+          tagEl.textContent = item.tagText;
+
+          nameRow.append(nameEl, tagEl);
+
+          const formulaEl = document.createElement('div');
+          formulaEl.className = 'settle-formula';
+          formulaEl.textContent = item.attended
+            ? `卡资产分回 ¥${cardShare.toFixed(2)} − 打球消费 ¥${item.playCost.toFixed(2)}`
+            : `未上场 · 分回卡资产 ¥${cardShare.toFixed(2)}`;
+
+          person.append(nameRow, formulaEl);
+
+          const badge = document.createElement('span');
+          if (item.net > 0.005) {
+            badge.className = 'amount-badge receive';
+            badge.textContent = `+ ¥ ${item.net.toFixed(2)}`;
+          } else if (item.net < -0.005) {
+            badge.className = 'amount-badge pay';
+            badge.textContent = `− ¥ ${Math.abs(item.net).toFixed(2)}`;
+          } else {
+            badge.className = 'amount-badge zero';
+            badge.textContent = '¥ 0.00';
+          }
+
+          row.append(person, badge);
+          els.settleList.appendChild(row);
+        });
+      }
+
+      function formatMemberNetText(net) {
+        if (net > 0.005) return `分得 ${net.toFixed(2)} 元`;
+        if (net < -0.005) return `补交 ${Math.abs(net).toFixed(2)} 元`;
+        return '已结清 (0.00元)';
+      }
+
+      // 主计算引擎
+      function calculate() {
+        renderConfigSummary();
+        const discount = getDiscountInfo();
+        const rate = discount.rate;
+        const memberCount = state.members.length;
+
+        if (state.calcMode === 'whole') {
+          // ============ 整场统算 ============
+          const cardAmount = Math.max(0, parseFloat(state.wholeCardAmount) || 0);
+          const totalCost = cardAmount * rate;
+          const attendedCount = state.wholeAttendedIds.size;
+
+          const parsedN = parseInt(state.wholeAttendance, 10);
+          const minN = Math.max(1, attendedCount);
+          const totalN = isNaN(parsedN) || parsedN < minN ? minN : parsedN;
+          const guestCount = Math.max(0, totalN - attendedCount);
+
+          const perPerson = totalCost / totalN;
+          const guestCashTotal = guestCount * perPerson;
+          const cardShare = totalCost / memberCount;
+
+          els.wholeActualCostHint.textContent = `¥ ${totalCost.toFixed(2)}`;
+          els.wholeSplitHint.textContent = `持卡 ${attendedCount} 人 · 球友 ${guestCount} 人`;
+          els.resultModeMeta.textContent = '整场均摊';
+
+          els.guestTierContainer.replaceChildren(
+            createTierRow(
+              '每人应付球费',
+              `全场共 ${totalN} 人均摊（持卡 ${attendedCount} 人 + 球友 ${guestCount} 人）`,
+              perPerson,
+              true
+            )
+          );
+          els.comboPicker.hidden = true;
+          els.boardTotalCostFoot.textContent = `折后总成本 ¥ ${totalCost.toFixed(2)}`;
+          els.boardGuestCashFoot.textContent = `外部球友共付 ¥ ${guestCashTotal.toFixed(2)}`;
+
+          const memberResults = state.members.map(m => {
+            const attended = state.wholeAttendedIds.has(m.id);
+            const playCost = attended ? perPerson : 0;
+            const net = cardShare - playCost;
+            return {
+              name: m.name,
+              attended,
+              tagText: attended ? '到场' : '未去',
+              playCost,
+              net
+            };
+          });
+
+          renderSettlementItems(memberResults, cardShare);
+
+          const billLines = [
+            `🏸 今日羽球费用对账`,
+            `————————————`,
+            `【场地成本】卡扣 ${cleanNumText(cardAmount)}元（${discount.billDesc}）= 实付 ${totalCost.toFixed(2)}元`,
+            `【到场人数】共 ${totalN} 人（持卡 ${attendedCount} 人 + 球友 ${guestCount} 人）`,
+            `👉 球友每人应付：${perPerson.toFixed(2)} 元`,
+            `————————————`,
+            `【持卡人清算】（${memberCount}人平摊卡成本 ${cardShare.toFixed(2)}元/人）`,
+            ...memberResults.map(r => `· ${r.name}（${r.tagText}）：${formatMemberNetText(r.net)}`)
+          ];
+
+          lastBillText = billLines.join('\n');
+          els.billPreviewText.textContent = lastBillText;
+          return;
+        }
+
+        // ============ 分时段精算 ============
+        const segCount = state.segments.length;
+        const isEqualPrice = state.hourlyPriceMode === 'equal';
+        const equalTotalRaw = Math.max(0, parseFloat(state.hourlyTotalCard) || 0);
+        const equalPerSegPrice = segCount > 0 ? equalTotalRaw / segCount : 0;
+
+        if (isEqualPrice) {
+          els.equalPerSegHint.textContent = `每时段卡扣 ¥ ${equalPerSegPrice.toFixed(2)}（折后 ¥ ${(equalPerSegPrice * rate).toFixed(2)}）`;
+        }
+
+        const segCards = els.segmentList.querySelectorAll('.segment-card');
+        const computedSegs = state.segments.map((seg, idx) => {
+          const cardPrice = isEqualPrice ? equalPerSegPrice : Math.max(0, parseFloat(seg.price) || 0);
+          const actualCost = cardPrice * rate;
+          const attendedCount = seg.attendedIds.size;
+          const parsedN = parseInt(seg.attendance, 10);
+          const minN = Math.max(1, attendedCount);
+          const totalN = isNaN(parsedN) || parsedN < minN ? minN : parsedN;
+          const guestCount = Math.max(0, totalN - attendedCount);
+          const unitCost = actualCost / totalN;
+
+          const cardEl = segCards[idx];
+          if (cardEl) {
+            const unitEl = cardEl.querySelector('[data-role="seg-unit-cost"]');
+            const splitEl = cardEl.querySelector('[data-role="seg-split-info"]');
+            if (unitEl) unitEl.textContent = `¥ ${unitCost.toFixed(2)} / 人`;
+            if (splitEl) splitEl.textContent = `持卡 ${attendedCount} 人 · 球友 ${guestCount} 人`;
+          }
+
+          return {
+            idx,
+            label: `第${idx + 1}小时`,
+            cardPrice,
+            actualCost,
+            attendedCount,
+            totalN,
+            guestCount,
+            unitCost,
+            guestCash: guestCount * unitCost,
+            attendedIds: seg.attendedIds
+          };
+        });
+
+        const totalCardSum = computedSegs.reduce((s, x) => s + x.cardPrice, 0);
+        const totalActualSum = computedSegs.reduce((s, x) => s + x.actualCost, 0);
+        const totalGuestCash = computedSegs.reduce((s, x) => s + x.guestCash, 0);
+        const fullSessionPerPerson = computedSegs.reduce((s, x) => s + x.unitCost, 0);
+        const cardShare = totalActualSum / memberCount;
+
+        els.hourlyTotalCardText.textContent = `¥ ${totalCardSum.toFixed(2)}`;
+        els.hourlyTotalActualText.textContent = `¥ ${totalActualSum.toFixed(2)}`;
+        els.resultModeMeta.textContent = `共 ${segCount} 小时分时段`;
+
+        // 判断各小时单人费用是否完全一致
+        const unitCosts = computedSegs.map(s => s.unitCost);
+        const allSameUnitCost = Math.max(...unitCosts) - Math.min(...unitCosts) < 0.005;
+
+        els.guestTierContainer.replaceChildren();
+        const billTierLines = [];
+
+        // 1. 全程档位
+        els.guestTierContainer.appendChild(
+          createTierRow(
+            `打满全程（共 ${segCount} 小时）`,
+            `第 1~${segCount} 小时累加`,
+            fullSessionPerPerson,
+            true
+          )
+        );
+
+        if (allSameUnitCost) {
+          // 所有小时人均相同时，按打球时长极简合并展示
+          billTierLines.push(`👉 打满 ${segCount} 小时：${fullSessionPerPerson.toFixed(2)} 元/人`);
+          for (let h = segCount - 1; h >= 1; h--) {
+            const hCost = computedSegs[0].unitCost * h;
+            els.guestTierContainer.appendChild(
+              createTierRow(`打 ${h} 小时`, '任意时段均可', hCost, false)
+            );
+            billTierLines.push(`👉 打 ${h} 小时：${hCost.toFixed(2)} 元/人`);
+          }
+          els.comboPicker.hidden = true;
+        } else {
+          // 各小时单价或人数不同，精细列出
+          billTierLines.push(`👉 打满全程（第1~${segCount}h）：${fullSessionPerPerson.toFixed(2)} 元/人`);
+
+          if (segCount === 3) {
+            const firstTwo = computedSegs[0].unitCost + computedSegs[1].unitCost;
+            const lastTwo = computedSegs[1].unitCost + computedSegs[2].unitCost;
+            els.guestTierContainer.appendChild(
+              createTierRow('连打前 2 小时（第1+2h）', null, firstTwo, false)
+            );
+            els.guestTierContainer.appendChild(
+              createTierRow('连打后 2 小时（第2+3h）', null, lastTwo, false)
+            );
+            billTierLines.push(`👉 连打第1+2小时：${firstTwo.toFixed(2)} 元/人`);
+            billTierLines.push(`👉 连打第2+3小时：${lastTwo.toFixed(2)} 元/人`);
+          }
+
+          computedSegs.forEach(s => {
+            els.guestTierContainer.appendChild(
+              createTierRow(
+                `仅打${s.label}`,
+                `卡扣 ¥${cleanNumText(s.cardPrice)} · ${s.totalN}人分摊`,
+                s.unitCost,
+                false
+              )
+            );
+            billTierLines.push(`👉 仅打${s.label}：${s.unitCost.toFixed(2)} 元/人`);
+          });
+
+          // 3小时及以上提供自选时段组合速算器
+          if (segCount >= 3) {
+            els.comboPicker.hidden = false;
+            els.comboChipWrap.replaceChildren();
+            let comboSum = 0;
+            let selectedCount = 0;
+            computedSegs.forEach(s => {
+              const selected = state.comboSelectedIndices.has(s.idx);
+              if (selected) {
+                comboSum += s.unitCost;
+                selectedCount += 1;
+              }
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'member-chip';
+              btn.setAttribute('aria-pressed', String(selected));
+              btn.textContent = `${selected ? '✓ ' : ''}${s.label} (¥${s.unitCost.toFixed(2)})`;
+              btn.addEventListener('click', () => {
+                if (state.comboSelectedIndices.has(s.idx)) {
+                  state.comboSelectedIndices.delete(s.idx);
+                } else {
+                  state.comboSelectedIndices.add(s.idx);
+                }
+                calculate();
+              });
+              els.comboChipWrap.appendChild(btn);
+            });
+            els.comboPickerSum.textContent = `共 ${selectedCount}h · ¥ ${comboSum.toFixed(2)} / 人`;
+          } else {
+            els.comboPicker.hidden = true;
+          }
+        }
+
+        els.boardTotalCostFoot.textContent = `折后总成本 ¥ ${totalActualSum.toFixed(2)}`;
+        els.boardGuestCashFoot.textContent = `外部球友共付 ¥ ${totalGuestCash.toFixed(2)}`;
+
+        // 持卡人跨时段轧差清算
+        const memberResults = state.members.map(m => {
+          const playedHours = [];
+          let playCost = 0;
+          computedSegs.forEach(s => {
+            if (s.attendedIds.has(m.id)) {
+              playedHours.push(s.idx + 1);
+              playCost += s.unitCost;
+            }
+          });
+
+          const attended = playedHours.length > 0;
+          let tagText = '未去';
+          if (playedHours.length === segCount) {
+            tagText = `全程${segCount}h`;
+          } else if (playedHours.length > 0) {
+            tagText = `打${playedHours.length}h (第${playedHours.join(',')}h)`;
+          }
+
+          return {
+            name: m.name,
+            attended,
+            tagText,
+            playCost,
+            net: cardShare - playCost
+          };
+        });
+
+        renderSettlementItems(memberResults, cardShare);
+
+        const segDetailLines = computedSegs.map(
+          s => `· ${s.label}：卡扣 ${cleanNumText(s.cardPrice)}元 → 实付 ${s.actualCost.toFixed(2)}元 ÷ ${s.totalN}人 = ${s.unitCost.toFixed(2)}元/人`
+        );
+
+        const billLines = [
+          `🏸 今日羽球费用对账（共${segCount}小时）`,
+          `————————————`,
+          `【场地总计】总卡扣 ${cleanNumText(totalCardSum)}元（${discount.billDesc}）= 实付 ${totalActualSum.toFixed(2)}元`,
+          ...segDetailLines,
+          `————————————`,
+          `【球友应付标准】`,
+          ...billTierLines,
+          `————————————`,
+          `【持卡人清算】（${memberCount}人平摊卡成本 ${cardShare.toFixed(2)}元/人）`,
+          ...memberResults.map(r => `· ${r.name}（${r.tagText}）：${formatMemberNetText(r.net)}`)
+        ];
+
+        lastBillText = billLines.join('\n');
+        els.billPreviewText.textContent = lastBillText;
+      }
+
+      function renderAll() {
+        const isWhole = state.calcMode === 'whole';
+        els.modeWholeBtn.setAttribute('aria-pressed', String(isWhole));
+        els.modeHourlyBtn.setAttribute('aria-pressed', String(!isWhole));
+        els.wholePanel.hidden = !isWhole;
+        els.hourlyPanel.hidden = isWhole;
+
+        renderConfigSummary();
+        renderWholeMembers();
+        renderSegments();
+        calculate();
+      }
+
+      // 事件绑定
+      els.openSettingsBtn.addEventListener('click', () => {
+        renderSettingsMembers();
+        els.settingsDialog.showModal();
+      });
+
+      els.closeSettingsBtn.addEventListener('click', () => {
+        els.settingsDialog.close();
+      });
+
+      // 不支持原生 closedby="any" 的浏览器（如部分 Safari 版本）轻触遮罩关闭降级支持
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        els.settingsDialog.addEventListener('click', (event) => {
+          if (event.target !== els.settingsDialog) return;
+          const rect = els.settingsDialog.getBoundingClientRect();
+          const inside =
+            rect.top <= event.clientY &&
+            event.clientY <= rect.top + rect.height &&
+            rect.left <= event.clientX &&
+            event.clientX <= rect.left + rect.width;
+          if (!inside) els.settingsDialog.close();
+        });
+      }
+
+      els.tabRechargeBtn.addEventListener('click', () => {
+        state.discountMode = 'recharge';
+        saveConfig();
+        calculate();
+      });
+
+      els.tabRateBtn.addEventListener('click', () => {
+        state.discountMode = 'rate';
+        saveConfig();
+        calculate();
+      });
+
+      els.rechargePaid.addEventListener('input', () => {
+        state.rechargePaid = els.rechargePaid.value;
+        saveConfig();
+        calculate();
+      });
+
+      els.rechargeGift.addEventListener('input', () => {
+        state.rechargeGift = els.rechargeGift.value;
+        saveConfig();
+        calculate();
+      });
+
+      els.discountRate.addEventListener('input', () => {
+        state.discountRate = els.discountRate.value;
+        saveConfig();
+        calculate();
+      });
+
+      els.addMemberBtn.addEventListener('click', addNewMember);
+      els.newMemberInput.addEventListener('keydown', (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addNewMember();
+        }
+      });
+
+      // 切换计费模式
+      els.modeWholeBtn.addEventListener('click', () => {
+        if (state.calcMode === 'whole') return;
+        state.calcMode = 'whole';
+        renderAll();
+      });
+
+      els.modeHourlyBtn.addEventListener('click', () => {
+        if (state.calcMode === 'hourly') return;
+        if (!state.hasTouchedHourly) {
+          state.segments.forEach(seg => {
+            seg.attendedIds = new Set(state.wholeAttendedIds);
+            const minN = Math.max(1, seg.attendedIds.size);
+            if ((parseInt(seg.attendance, 10) || 0) < minN) {
+              seg.attendance = String(minN);
+            }
+          });
+        }
+        state.calcMode = 'hourly';
+        renderAll();
+      });
+
+      // 整场输入绑定
+      els.wholeCardAmount.addEventListener('input', () => {
+        state.wholeCardAmount = els.wholeCardAmount.value;
+        calculate();
+      });
+
+      els.wholeAttendance.addEventListener('input', () => {
+        state.wholeAttendance = els.wholeAttendance.value;
+        calculate();
+      });
+
+      els.wholeAttendance.addEventListener('blur', () => {
+        const minAllowed = Math.max(1, state.wholeAttendedIds.size);
+        const val = parseInt(els.wholeAttendance.value, 10);
+        if (isNaN(val) || val < minAllowed) {
+          state.wholeAttendance = String(minAllowed);
+          els.wholeAttendance.value = state.wholeAttendance;
+          calculate();
+        }
+      });
+
+      els.wholeStepMinus.addEventListener('click', () => {
+        const minAllowed = Math.max(1, state.wholeAttendedIds.size);
+        let val = parseInt(els.wholeAttendance.value, 10);
+        if (isNaN(val)) val = minAllowed;
+        if (val <= minAllowed && state.wholeAttendedIds.size > 0) {
+          showToast(`总人数不能少于到场持卡人数（${minAllowed}人）`);
+          state.wholeAttendance = String(minAllowed);
+          els.wholeAttendance.value = state.wholeAttendance;
+          calculate();
+          return;
+        }
+        val = Math.max(1, val - 1);
+        state.wholeAttendance = String(val);
+        els.wholeAttendance.value = state.wholeAttendance;
+        calculate();
+      });
+
+      els.wholeStepPlus.addEventListener('click', () => {
+        const minAllowed = Math.max(1, state.wholeAttendedIds.size);
+        let val = parseInt(els.wholeAttendance.value, 10);
+        val = isNaN(val) ? minAllowed + 1 : val + 1;
+        state.wholeAttendance = String(val);
+        els.wholeAttendance.value = state.wholeAttendance;
+        calculate();
+      });
+
+      // 分时段工具条与新增时段
+      els.priceEachBtn.addEventListener('click', () => {
+        if (state.hourlyPriceMode === 'each') return;
+        // 切回各时段填价时，将刚才均分的单价填入各时段作为初始值
+        const totalRaw = Math.max(0, parseFloat(state.hourlyTotalCard) || 0);
+        const perSeg = state.segments.length > 0 ? cleanNumText(totalRaw / state.segments.length) : '0';
+        state.segments.forEach(s => { s.price = perSeg; });
+        state.hourlyPriceMode = 'each';
+        renderSegments();
+        calculate();
+      });
+
+      els.priceEqualBtn.addEventListener('click', () => {
+        if (state.hourlyPriceMode === 'equal') return;
+        const currentSum = state.segments.reduce((sum, s) => sum + (Math.max(0, parseFloat(s.price) || 0)), 0);
+        if (currentSum > 0) {
+          state.hourlyTotalCard = cleanNumText(currentSum);
+          els.hourlyTotalCardInput.value = state.hourlyTotalCard;
+        }
+        state.hourlyPriceMode = 'equal';
+        renderSegments();
+        calculate();
+      });
+
+      els.hourlyTotalCardInput.addEventListener('input', () => {
+        state.hourlyTotalCard = els.hourlyTotalCardInput.value;
+        calculate();
+      });
+
+      els.addSegmentBtn.addEventListener('click', () => {
+        if (state.segments.length >= 8) return;
+        const last = state.segments[state.segments.length - 1];
+        state.segments.push({
+          price: last ? last.price : '66',
+          attendance: last ? last.attendance : '6',
+          attendedIds: new Set(last ? last.attendedIds : state.wholeAttendedIds)
+        });
+        renderSegments();
+        calculate();
+      });
+
+      // 复制对账单
+      els.copyBillBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(lastBillText);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = lastBillText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        els.copyBillBtnText.textContent = '已复制，可直接发微信群';
+        showToast('对账单已复制到剪贴板');
+        setTimeout(() => {
+          els.copyBillBtnText.textContent = '复制对账单到微信群';
+        }, 2000);
+      });
+
+      // PWA Service Worker 注册（支持热更新）
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // 启动初始化
+      loadConfig();
+      renderAll();
+    })();
   </script>
 </body>
 </html>
