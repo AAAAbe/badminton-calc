@@ -1484,7 +1484,7 @@
           const validPct = isNaN(rInput) ? 100 : Math.min(100, Math.max(0, rInput));
           rate = validPct / 100;
           shortTitle = `固定折率 ${cleanNumText(validPct)}%`;
-          billDesc = `${formatShortFold(rate)}（折率${cleanNumText(validPct)}%）`;
+          billDesc = `${formatShortFold(rate)}，折率${cleanNumText(validPct)}%`;
         }
 
         return {
@@ -1956,6 +1956,8 @@
         const rate = discount.rate;
         const memberCount = state.members.length;
 
+        const rateFormulaText = `${rate.toFixed(2)}折扣率`;
+
         if (state.calcMode === 'whole') {
           // ============ 整场统算 ============
           const cardAmount = Math.max(0, parseFloat(state.wholeCardAmount) || 0);
@@ -1970,6 +1972,7 @@
           const perPerson = totalCost / totalN;
           const guestCashTotal = guestCount * perPerson;
           const cardShare = totalCost / memberCount;
+          const wholeFormula = `${cleanNumText(cardAmount)}元 × ${rateFormulaText} ÷ ${totalN}人 = ${perPerson.toFixed(2)}元/人`;
 
           els.wholeActualCostHint.textContent = `¥ ${totalCost.toFixed(2)}`;
           els.wholeSplitHint.textContent = `持卡 ${attendedCount} 人 · 球友 ${guestCount} 人`;
@@ -1978,7 +1981,7 @@
           els.guestTierContainer.replaceChildren(
             createTierRow(
               '每人应付球费',
-              `全场共 ${totalN} 人均摊（持卡 ${attendedCount} 人 + 球友 ${guestCount} 人）`,
+              `${wholeFormula}（持卡 ${attendedCount} 人 + 球友 ${guestCount} 人）`,
               perPerson,
               true
             )
@@ -2005,6 +2008,7 @@
           const billLines = [
             `🏸 今日羽球费用对账`,
             `————————————`,
+            `【公式】${wholeFormula}`,
             `【场地成本】卡扣 ${cleanNumText(cardAmount)}元（${discount.billDesc}）= 实付 ${totalCost.toFixed(2)}元`,
             `【到场人数】共 ${totalN} 人（持卡 ${attendedCount} 人 + 球友 ${guestCount} 人）`,
             `👉 球友每人应付：${perPerson.toFixed(2)} 元`,
@@ -2078,11 +2082,15 @@
         els.guestTierContainer.replaceChildren();
         const billTierLines = [];
 
+        const fullAddExpr = segCount <= 4
+          ? computedSegs.map(s => s.unitCost.toFixed(2)).join(' + ')
+          : `第1~${segCount}h累加`;
+
         // 1. 全程档位
         els.guestTierContainer.appendChild(
           createTierRow(
             `打满全程（共 ${segCount} 小时）`,
-            `第 1~${segCount} 小时累加`,
+            `${fullAddExpr} = ¥${fullSessionPerPerson.toFixed(2)}`,
             fullSessionPerPerson,
             true
           )
@@ -2090,7 +2098,7 @@
 
         if (allSameUnitCost) {
           // 所有小时人均相同时，按打球时长极简合并展示
-          billTierLines.push(`👉 打满 ${segCount} 小时：${fullSessionPerPerson.toFixed(2)} 元/人`);
+          billTierLines.push(`👉 打满 ${segCount} 小时（${fullAddExpr}）：${fullSessionPerPerson.toFixed(2)} 元/人`);
           for (let h = segCount - 1; h >= 1; h--) {
             const hCost = computedSegs[0].unitCost * h;
             els.guestTierContainer.appendChild(
@@ -2101,26 +2109,28 @@
           els.comboPicker.hidden = true;
         } else {
           // 各小时单价或人数不同，精细列出
-          billTierLines.push(`👉 打满全程（第1~${segCount}h）：${fullSessionPerPerson.toFixed(2)} 元/人`);
+          billTierLines.push(`👉 打满全程（${fullAddExpr}）：${fullSessionPerPerson.toFixed(2)} 元/人`);
 
           if (segCount === 3) {
             const firstTwo = computedSegs[0].unitCost + computedSegs[1].unitCost;
             const lastTwo = computedSegs[1].unitCost + computedSegs[2].unitCost;
+            const expr12 = `${computedSegs[0].unitCost.toFixed(2)} + ${computedSegs[1].unitCost.toFixed(2)}`;
+            const expr23 = `${computedSegs[1].unitCost.toFixed(2)} + ${computedSegs[2].unitCost.toFixed(2)}`;
             els.guestTierContainer.appendChild(
-              createTierRow('连打前 2 小时（第1+2h）', null, firstTwo, false)
+              createTierRow('连打前 2 小时（第1+2h）', expr12, firstTwo, false)
             );
             els.guestTierContainer.appendChild(
-              createTierRow('连打后 2 小时（第2+3h）', null, lastTwo, false)
+              createTierRow('连打后 2 小时（第2+3h）', expr23, lastTwo, false)
             );
-            billTierLines.push(`👉 连打第1+2小时：${firstTwo.toFixed(2)} 元/人`);
-            billTierLines.push(`👉 连打第2+3小时：${lastTwo.toFixed(2)} 元/人`);
+            billTierLines.push(`👉 连打第1+2小时（${expr12}）：${firstTwo.toFixed(2)} 元/人`);
+            billTierLines.push(`👉 连打第2+3小时（${expr23}）：${lastTwo.toFixed(2)} 元/人`);
           }
 
           computedSegs.forEach(s => {
             els.guestTierContainer.appendChild(
               createTierRow(
                 `仅打${s.label}`,
-                `卡扣 ¥${cleanNumText(s.cardPrice)} · ${s.totalN}人分摊`,
+                `${cleanNumText(s.cardPrice)}元 × ${rateFormulaText} ÷ ${s.totalN}人`,
                 s.unitCost,
                 false
               )
@@ -2194,15 +2204,16 @@
 
         renderSettlementItems(memberResults, cardShare);
 
-        const segDetailLines = computedSegs.map(
-          s => `· ${s.label}：卡扣 ${cleanNumText(s.cardPrice)}元 → 实付 ${s.actualCost.toFixed(2)}元 ÷ ${s.totalN}人 = ${s.unitCost.toFixed(2)}元/人`
+        const segFormulaLines = computedSegs.map(
+          s => `· ${s.label}：${cleanNumText(s.cardPrice)}元 × ${rateFormulaText} ÷ ${s.totalN}人 = ${s.unitCost.toFixed(2)}元/人`
         );
 
         const billLines = [
           `🏸 今日羽球费用对账（共${segCount}小时）`,
           `————————————`,
           `【场地总计】总卡扣 ${cleanNumText(totalCardSum)}元（${discount.billDesc}）= 实付 ${totalActualSum.toFixed(2)}元`,
-          ...segDetailLines,
+          `【分时段公式】`,
+          ...segFormulaLines,
           `————————————`,
           `【球友应付标准】`,
           ...billTierLines,
